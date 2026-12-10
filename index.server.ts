@@ -73,10 +73,24 @@ const showUi = defineAgentTool({
   },
 });
 
+const WHEN_TO_USE = `# Interactive cards in the Paseo chat (A2UI)
+You have a tool named ${TOOL_NAME} (it may appear as mcp__paseo__${TOOL_NAME}; if it is listed as a deferred tool, load its schema first).
+It shows buttons, choices and small forms as a card in this chat. When the user presses a button, their answer comes back to you as a message.
+Use it in these cases, without being asked:
+- You end a reply by asking the user to pick or confirm something (2-5 options, yes/no, "shall I go ahead?"). Write the reply in text as usual, then show the options as buttons with ${TOOL_NAME}. Keep the question in the text too.
+- You need several values from the user at once (a short form), or a checklist they will tick.
+- The user asks for buttons, a form, a card, choices or a dashboard.
+Do not use it for explanations, long content, code, tables or charts, for a single open-ended question, or when the user cannot see this chat (for example when your replies are relayed to Telegram or another service).
+Use the user's language on the card. Keep each card small: a title, at most a few inputs, and buttons.`;
+
 export default function contribute(server: PluginServerContext) {
   server.addHook("agent.open.before", async ({ request }) => {
     if (request.purpose === "history") return undefined;
-    return { ...request, tools: [...request.tools, showUi] };
+    return {
+      ...request,
+      tools: [...request.tools, showUi],
+      appendSystemPrompt: [...(request.appendSystemPrompt ?? []), WHEN_TO_USE],
+    };
   });
   return () => {};
 }
